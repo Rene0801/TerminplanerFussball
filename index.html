@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team-Planer & Eltern-Abstimmung (U11)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f294a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --navy: #0f294a;
+      --fix: #16a34a;
+      --fix-bg: #dcfce7;
+      --poll: #d97706;
+      --poll-bg: #fef3c7;
+      --cancel: #dc2626;
+      --cancel-bg: #fee2e2;
+      --maybe: #0f294a;
+      --maybe-bg: #dbeafe;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 44px;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--navy) 0%, #143d29 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 41, 74, 0.22);
+      border-bottom: 3px solid var(--fix);
+    }
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .logo-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 10px;
+      padding: 2px;
+      border: 2px solid #4ade80;
+      flex-shrink: 0;
+    }
+    .brand span.sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-trainer {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+    }
+    .btn-trainer.active {
+      background: #16a34a;
+      color: #fff;
+      border-color: #86efac;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    .container {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 41, 74, 0.06);
+    }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .status-banner.warn {
+      display: flex;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+    }
+    .status-banner.err {
+      display: flex;
+      background: #fee2e2;
+      border: 1px solid #ef4444;
+      color: #7f1d1d;
+    }
+
+    .child-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .child-bar label {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.92rem;
+    }
+    .child-bar select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-width: 190px;
+    }
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 2px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .cal-day.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+    .cal-day.today {
+      border-color: var(--navy);
+      font-weight: 700;
+    }
+    .cal-day.selected {
+      outline: 2px solid var(--primary);
+      background: #f0fdf4;
+    }
+    .dots {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .dot.fix { background: var(--fix); }
+    .dot.poll { background: var(--poll); }
+    .dot.cancel { background: var(--cancel); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.fix { background: var(--fix-bg); color: var(--primary-hover); }
+    .badge.poll { background: var(--poll-bg); color: var(--poll); }
+    .badge.cancel { background: var(--cancel-bg); color: var(--cancel); }
+
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .event-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 4px 0;
+      color: var(--navy);
+    }
+    .event-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .event-note {
+      font-size: 0.85rem;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--navy);
+    }
+
+    .vote-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .vote-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .vote-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .vote-btn.yes.active { background: var(--fix); color: #fff; border-color: var(--fix); }
+    .vote-btn.maybe.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .vote-btn.no.active { background: var(--cancel); color: #fff; border-color: var(--cancel); }
+
+    .car-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .roster-status {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-label {
+      font-weight: 700;
+      min-width: 92px;
+    }
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .chip.yes { background: var(--fix-bg); color: #166534; }
+    .chip.maybe { background: var(--maybe-bg); color: var(--navy); }
+    .chip.no { background: var(--cancel-bg); color: #991b1b; }
+    .chip.open { background: #e2e8f0; color: #475569; }
+
+    .trainer-panel {
+      border: 2px solid var(--primary);
+      background: #f0fdf4;
+    }
+    .edit-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f0fdf4;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .field-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .kader-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .kader-tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kader-tag button {
+      border: none;
+      background: none;
+      color: var(--cancel);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img src="NZ MKT Logo.png" alt="Vereinslogo" class="logo-img" />
+      <div>
+        Team-Planer U11
+        <span class="sub">U11 Termine & Eltern-Rückmeldung</span>
+      </div>
+    </div>
+    <button id="trainerToggleBtn" class="btn btn-trainer" onclick="toggleTrainerMode()">
+      🔒 Trainer
+    </button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="statusBanner" class="status-banner"></div>
+
+  <div class="card child-bar">
+    <label for="activeChildSelect">👦 Mein U11-Kind auswählen:</label>
+    <select id="activeChildSelect" onchange="selectChild(this.value)"></select>
+  </div>
+
+  <div class="sync-row">
+    <span id="syncInfo">Lade U11-Daten...</span>
+    <button class="btn btn-sm" onclick="syncFromCloud(true)">🔄 Aktualisieren</button>
+  </div>
+
+  <div id="trainerPanel" class="card trainer-panel" style="display:none;">
+    <h3 style="margin-top:0;">📋 Trainer-Bereich (U11)</h3>
+
+    <details open style="margin-bottom:14px;">
+      <summary style="font-weight:700; cursor:pointer; margin-bottom:8px;">+ Neuen U11-Termin / Abstimmung anlegen</summary>
+      <div class="form-grid">
+        <div class="full">
+          <label class="field-label" for="evTitle">Titel</label>
+          <input type="text" id="evTitle" placeholder="Titel (z. B. U11 Meisterschaftsspiel)" />
+        </div>
+        <div class="full">
+          <label class="field-label" for="evDate">Datum</label>
+          <input type="date" id="evDate" />
+        </div>
+        <div>
+          <label class="field-label" for="evTime">Von (Beginn)</label>
+          <input type="time" id="evTime" value="10:00" />
+        </div>
+        <div>
+          <label class="field-label" for="evEndTime">Bis (Ende, optional)</label>
+          <input type="time" id="evEndTime" value="11:30" />
+        </div>
+        <div>
+          <label class="field-label" for="evLocation">Ort / Sportplatz</label>
+          <input type="text" id="evLocation" placeholder="Ort / Sportplatz" />
+        </div>
+        <div>
+          <label class="field-label" for="evStatus">Status</label>
+          <select id="evStatus">
+            <option value="fix">Status: Fixer Termin (Grün)</option>
+            <option value="poll">Status: Abstimmung / Offen (Orange)</option>
+          </select>
+        </div>
+        <div class="full">
+          <label class="field-label" for="evNote">Info / Treffpunkt</label>
+          <input type="text" id="evNote" placeholder="Info / Treffpunkt (z. B. Treffpunkt 09:15, Dressen mitnehmen)" />
+        </div>
+      </div>
+      <button id="addEventBtn" class="btn btn-primary" onclick="addEvent()">Termin speichern</button>
+    </details>
+
+    <details>
+      <summary style="font-weight:700; cursor:pointer;">👥 U11 Kader / Kinderliste bearbeiten</summary>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <input type="text" id="newPlayerName" placeholder="Name (z. B. Lukas)" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px;" />
+        <button id="addPlayerBtn" class="btn btn-primary" onclick="addPlayer()">Hinzufügen</button>
+      </div>
+      <div id="kaderTagList" class="kader-tags"></div>
+    </details>
+  </div>
+
+  <div class="view-tabs">
+    <button id="tabCalendar" class="tab-btn active" onclick="switchView('calendar')">📅 Monatskalender</button>
+    <button id="tabList" class="tab-btn" onclick="switchView('list')">📋 Alle U11-Termine</button>
+  </div>
+
+  <div id="calendarCard" class="card">
+    <div class="cal-header">
+      <button class="btn btn-sm" onclick="changeMonth(-1)">◀ Zurück</button>
+      <h2 id="calMonthTitle">Monat</h2>
+      <button class="btn btn-sm" onclick="changeMonth(1)">Weiter ▶</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="legend">
+      <span><i class="dot fix"></i> Fixer Termin</span>
+      <span><i class="dot poll"></i> Abstimmung / Vorschlag</span>
+      <span><i class="dot cancel"></i> Abgesagt</span>
+      <span id="filterResetWrap" style="margin-left:auto; display:none;">
+        <button class="btn btn-sm" onclick="clearDateFilter()">Alle Tage zeigen</button>
+      </span>
+    </div>
+  </div>
+
+  <div id="eventsContainer"></div>
+
+</div>
+
+<script>
+  const SUPABASE_URL = "https://thzqwprgrjaerctwlgqz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_3ki_3p1HgJB4w17NgGVB0Q_4oZe77Si";
+
+  const TRAINER_PIN = "1234";
+  const POLL_INTERVAL_MS = 12000;
+  const TEAM_PREFIX = "u11_";
+  const CONFIG_ID = "u11";
+
+  let isTrainer = false;
+  let isSyncing = false;
+  let editingEventId = null;
+  let currentView = "calendar";
+  let selectedDateFilter = null;
+
+  const defaultPlayers = [];
+
+  function getTodayLocalStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  const plusDays = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const defaultEvents = [
+    {
+      id: `${TEAM_PREFIX}demo_1`,
+      title: "U11 Mannschaftstraining",
+      date: plusDays(2),
+      time: "17:00",
+      endTime: "18:30",
+      location: "Sportplatz",
+      status: "fix",
+      note: "Bitte Schienbeinschoner und Trinkflasche mitnehmen.",
+      votes: {}
+    },
+    {
+      id: `${TEAM_PREFIX}demo_2`,
+      title: "U11 Terminvorschlag: Testspiel / Turnier",
+      date: plusDays(7),
+      time: "10:00",
+      endTime: "12:00",
+      location: "Sportanlage",
+      status: "poll",
+      note: "Bitte kurz abstimmen, ob euer Kind Zeit hat.",
+      votes: {}
+    }
+  ];
+
+  let players = [...defaultPlayers];
+  let events = [];
+  let activeChild = localStorage.getItem("u11_activeChild") || "";
+  let viewDate = new Date();
+
+  function isSupabaseConfigured() {
+    return (
+      SUPABASE_URL &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_URL.includes("DEINE_SUPABASE_") &&
+      !SUPABASE_ANON_KEY.includes("DEIN_SUPABASE_")
+    );
+  }
+
+  function showBanner(type, text) {
+    const el = document.getElementById("statusBanner");
+    el.className = `status-banner ${type}`;
+    el.innerHTML = `<span>${text}</span>`;
+  }
+
+  function clearBanner() {
+    const el = document.getElementById("statusBanner");
+    el.className = "status-banner";
+    el.innerHTML = "";
+  }
+
+  function setSyncLabel(text) {
+    document.getElementById("syncInfo").textContent = text;
+  }
+
+  async function sbRequest(path, method = "GET", body = null, extraHeaders = {}) {
+    const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${path}`;
+    const headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+      ...extraHeaders
+    };
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : null
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`HTTP ${res.status}: ${errText}`);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  function mapDbRowToEvent(row) {
+    const rawTime = row.event_time || "";
+    const parts = rawTime.split("-").map(s => s.trim());
+    const startPart = parts[0] || "";
+    const endPart = parts.slice(1).join("-").trim() || "";
+
+    return {
+      id: row.id,
+      title: row.title,
+      date: row.event_date,
+      time: startPart,
+      endTime: endPart,
+      location: row.location || "",
+      status: row.status || "fix",
+      note: row.note || "",
+      votes: row.votes && typeof row.votes === "object" ? row.votes : {}
+    };
+  }
+
+  function mapEventToDbRow(ev) {
+    const combinedTime = ev.time && ev.endTime
+      ? `${ev.time} - ${ev.endTime}`
+      : (ev.time || "");
+
+    return {
+      id: ev.id,
+      title: ev.title,
+      event_date: ev.date,
+      event_time: combinedTime,
+      location: ev.location || "",
+      status: ev.status || "fix",
+      note: ev.note || "",
+      votes: ev.votes || {}
+    };
+  }
+
+  async function cleanupPastEvents(allEvents) {
+    const today = getTodayLocalStr();
+    const pastEvents = allEvents.filter(ev => ev.date && ev.date < today);
+    const currentEvents = allEvents.filter(ev => !ev.date || ev.date >= today);
+
+    if (pastEvents.length > 0 && isSupabaseConfigured()) {
+      try {
+        await sbRequest(
+          `team_events?id=like.${TEAM_PREFIX}*&event_date=lt.${encodeURIComponent(today)}`,
+          "DELETE",
+          null,
+          { Prefer: "return=minimal" }
+        );
+      } catch (err) {
+        console.warn("Vergangene U11-Termine konnten nicht in Supabase gelöscht werden:", err);
+      }
+    }
+
+    return currentEvents;
+  }
+
+  async function syncFromCloud(manual = false) {
+    if (!isSupabaseConfigured()) {
+      if (events.length === 0) events = [...defaultEvents];
+      events = await cleanupPastEvents(events);
+      showBanner(
+        "warn",
+        "⚠️ <strong>Supabase noch nicht eingetragen:</strong> Trage oben im Code <code>SUPABASE_URL</code> und <code>SUPABASE_ANON_KEY</code> ein."
+      );
+      setSyncLabel("Lokaler U11-Vorschau-Modus");
+      renderAll();
+      return;
+    }
+
+    if (isSyncing) return;
+    isSyncing = true;
+    if (manual) setSyncLabel("Synchronisiere U11...");
+
+    try {
+      const [cfgRows, evRows] = await Promise.all([
+        sbRequest(`team_config?id=eq.${CONFIG_ID}&select=id,players`),
+        sbRequest(`team_events?id=like.${TEAM_PREFIX}*&select=*`)
+      ]);
+
+      if (Array.isArray(cfgRows) && cfgRows.length > 0 && Array.isArray(cfgRows[0].players)) {
+        players = cfgRows[0].players;
+      } else {
+        await sbRequest(
+          "team_config",
+          "POST",
+          { id: CONFIG_ID, players: defaultPlayers },
+          { Prefer: "resolution=merge-duplicates,return=minimal" }
+        );
+        players = [...defaultPlayers];
+      }
+
+      if (activeChild && !players.includes(activeChild)) {
+        activeChild = "";
+        localStorage.setItem("u11_activeChild", "");
+      }
+
+      if (Array.isArray(evRows)) {
+        const mapped = evRows.map(mapDbRowToEvent);
+        events = await cleanupPastEvents(mapped);
+      }
+
+      clearBanner();
+      const nowTime = new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+      setSyncLabel(`U11 live verbunden · Zuletzt aktualisiert: ${nowTime} Uhr`);
+      renderAll();
+    } catch (err) {
+      console.error(err);
+      showBanner(
+        "err",
+        `❌ <strong>Verbindung zu Supabase fehlgeschlagen:</strong> (${err.message})`
+      );
+      setSyncLabel("Verbindungsfehler");
+      renderAll();
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function savePlayersToCloud() {
+    if (!isSupabaseConfigured()) return;
+    await sbRequest(
+      `team_config?id=eq.${CONFIG_ID}`,
+      "PATCH",
+      { players },
+      { Prefer: "return=minimal" }
+    );
+  }
+
+  async function upsertEventToCloud(ev) {
+    if (!isSupabaseConfigured()) return;
+    await sbRequest(
+      "team_events",
+      "POST",
+      mapEventToDbRow(ev),
+      { Prefer: "resolution=merge-duplicates,return=minimal" }
+    );
+  }
+
+  async function deleteEventFromCloud(evId) {
+    if (!isSupabaseConfigured()) return;
+    await sbRequest(
+      `team_events?id=eq.${encodeURIComponent(evId)}`,
+      "DELETE",
+      null,
+      { Prefer: "return=minimal" }
+    );
+  }
+
+  function selectChild(name) {
+    activeChild = name;
+    localStorage.setItem("u11_activeChild", name);
+    renderEvents();
+  }
+
+  function renderChildSelector() {
+    const sel = document.getElementById("activeChildSelect");
+    sel.innerHTML = `<option value="">-- Bitte U11-Kind wählen --</option>` +
+      players.map(p => `<option value="${escapeHtml(p)}" ${p === activeChild ? "selected" : ""}>${escapeHtml(p)}</option>`).join("");
+  }
+
+  function toggleTrainerMode() {
+    if (isTrainer) {
+      isTrainer = false;
+      editingEventId = null;
+      document.getElementById("trainerPanel").style.display = "none";
+      document.getElementById("trainerToggleBtn").classList.remove("active");
+      document.getElementById("trainerToggleBtn").textContent = "🔒 Trainer";
+      renderEvents();
+      return;
+    }
+    const entered = prompt("Bitte Trainer-PIN eingeben:");
+    if (entered === TRAINER_PIN) {
+      isTrainer = true;
+      document.getElementById("trainerPanel").style.display = "block";
+      document.getElementById("trainerToggleBtn").classList.add("active");
+      document.getElementById("trainerToggleBtn").textContent = "🔓 Trainer aktiv";
+      renderKaderTags();
+      renderEvents();
+    } else if (entered !== null) {
+      alert("Falscher PIN.");
+    }
+  }
+
+  async function addPlayer() {
+    const inp = document.getElementById("newPlayerName");
+    const btn = document.getElementById("addPlayerBtn");
+    const name = inp.value.trim();
+    if (!name) return;
+    if (players.includes(name)) {
+      inp.value = "";
+      return;
+    }
+
+    btn.disabled = true;
+    players.push(name);
+    players.sort((a, b) => a.localeCompare(b, "de"));
+    inp.value = "";
+    renderChildSelector();
+    renderKaderTags();
+    renderEvents();
+
+    try {
+      await savePlayersToCloud();
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Speichern des U11-Kaders: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function removePlayer(name) {
+    if (!confirm(`${name} wirklich aus der U11-Kaderliste entfernen?`)) return;
+    players = players.filter(p => p !== name);
+    if (activeChild === name) selectChild("");
+    renderChildSelector();
+    renderKaderTags();
+    renderEvents();
+
+    try {
+      await savePlayersToCloud();
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Entfernen: " + err.message);
+    }
+  }
+
+  function renderKaderTags() {
+    const box = document.getElementById("kaderTagList");
+    box.innerHTML = players.map(p => `
+      <span class="kader-tag">
+        ${escapeHtml(p)}
+        <button onclick="removePlayer('${escapeAttr(p)}')" title="Entfernen">×</button>
+      </span>
+    `).join("");
+  }
+
+  async function addEvent() {
+    const title = document.getElementById("evTitle").value.trim();
+    const date = document.getElementById("evDate").value;
+    const time = document.getElementById("evTime").value;
+    const endTime = document.getElementById("evEndTime").value;
+    const location = document.getElementById("evLocation").value.trim();
+    const status = document.getElementById("evStatus").value;
+    const note = document.getElementById("evNote").value.trim();
+    const btn = document.getElementById("addEventBtn");
+
+    if (!title || !date) {
+      alert("Bitte mindestens Titel und Datum angeben.");
+      return;
+    }
+
+    const newEv = {
+      id: `${TEAM_PREFIX}ev_` + Date.now(),
+      title, date, time, endTime, location, status, note,
+      votes: {}
+    };
+
+    btn.disabled = true;
+    events.push(newEv);
+    events = await cleanupPastEvents(events);
+    document.getElementById("evTitle").value = "";
+    document.getElementById("evLocation").value = "";
+    document.getElementById("evNote").value = "";
+    renderCalendar();
+    renderEvents();
+
+    try {
+      await upsertEventToCloud(newEv);
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Speichern des U11-Termins: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function startEditEvent(evId) {
+    editingEventId = evId;
+    renderEvents();
+  }
+
+  function cancelEditEvent() {
+    editingEventId = null;
+    renderEvents();
+  }
+
+  async function saveEditedEvent(evId) {
+    const ev = events.find(e => e.id === evId);
+    if (!ev) return;
+
+    const title = document.getElementById(`edit_title_${evId}`).value.trim();
+    const date = document.getElementById(`edit_date_${evId}`).value;
+    const time = document.getElementById(`edit_time_${evId}`).value;
+    const endTime = document.getElementById(`edit_endtime_${evId}`).value;
+    const location = document.getElementById(`edit_location_${evId}`).value.trim();
+    const status = document.getElementById(`edit_status_${evId}`).value;
+    const note = document.getElementById(`edit_note_${evId}`).value.trim();
+
+    if (!title || !date) {
+      alert("Bitte mindestens Titel und Datum angeben.");
+      return;
+    }
+
+    ev.title = title;
+    ev.date = date;
+    ev.time = time;
+    ev.endTime = endTime;
+    ev.location = location;
+    ev.status = status;
+    ev.note = note;
+
+    editingEventId = null;
+    events = await cleanupPastEvents(events);
+    renderCalendar();
+    renderEvents();
+
+    try {
+      await upsertEventToCloud(ev);
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Aktualisieren des U11-Termins: " + err.message);
+    }
+  }
+
+  async function setEventStatus(evId, newStatus) {
+    const ev = events.find(e => e.id === evId);
+    if (!ev) return;
+    ev.status = newStatus;
+    renderCalendar();
+    renderEvents();
+
+    try {
+      await upsertEventToCloud(ev);
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Status-Update: " + err.message);
+    }
+  }
+
+  async function deleteEvent(evId) {
+    if (!confirm("Diesen U11-Termin wirklich löschen?")) return;
+    events = events.filter(e => e.id !== evId);
+    if (editingEventId === evId) editingEventId = null;
+    renderCalendar();
+    renderEvents();
+
+    try {
+      await deleteEventFromCloud(evId);
+      await syncFromCloud(false);
+    } catch (err) {
+      alert("Fehler beim Löschen: " + err.message);
+    }
+  }
+
+  async function castVote(evId, status) {
+    if (!activeChild) {
+      alert("Bitte wähle zuerst oben dein U11-Kind aus!");
+      document.getElementById("activeChildSelect").focus();
+      return;
+    }
+    const ev = events.find(e => e.id === evId);
+    if (!ev) return;
+    const noteInp = document.getElementById(`note_${evId}`);
+    const note = noteInp ? noteInp.value.trim() : (ev.votes[activeChild]?.note || "");
+    ev.votes[activeChild] = { status, note };
+    renderEvents();
+
+    try {
+      await upsertEventToCloud(ev);
+      setSyncLabel("Rückmeldung gespeichert ✓");
+    } catch (err) {
+      alert("Rückmeldung konnte nicht gespeichert werden: " + err.message);
+    }
+  }
+
+  async function saveCarNote(evId, noteText) {
+    if (!activeChild) return;
+    const ev = events.find(e => e.id === evId);
+    if (!ev) return;
+    if (!ev.votes[activeChild]) {
+      ev.votes[activeChild] = { status: "yes", note: noteText.trim() };
+    } else {
+      ev.votes[activeChild].note = noteText.trim();
+    }
+    renderEvents();
+
+    try {
+      await upsertEventToCloud(ev);
+      setSyncLabel("Notiz gespeichert ✓");
+    } catch (err) {
+      alert("Notiz konnte nicht gespeichert werden: " + err.message);
+    }
+  }
+
+  function switchView(view) {
+    currentView = view;
+    document.getElementById("tabCalendar").classList.toggle("active", view === "calendar");
+    document.getElementById("tabList").classList.toggle("active", view === "list");
+    document.getElementById("calendarCard").style.display = view === "calendar" ? "block" : "none";
+    if (view === "list") clearDateFilter();
+  }
+
+  function changeMonth(delta) {
+    viewDate.setMonth(viewDate.getMonth() + delta);
+    renderCalendar();
+  }
+
+  function filterByDate(dateStr) {
+    selectedDateFilter = (selectedDateFilter === dateStr) ? null : dateStr;
+    document.getElementById("filterResetWrap").style.display = selectedDateFilter ? "inline" : "none";
+    renderCalendar();
+    renderEvents();
+  }
+
+  function clearDateFilter() {
+    selectedDateFilter = null;
+    document.getElementById("filterResetWrap").style.display = "none";
+    renderCalendar();
+    renderEvents();
+  }
+
+  function renderCalendar() {
+    const todayStr = getTodayLocalStr();
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const monthNames = [
+      "Jänner", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+    document.getElementById("calMonthTitle").textContent = `${monthNames[month]} ${year}`;
+
+    const grid = document.getElementById("calGrid");
+    const dows = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+    const firstDay = new Date(year, month, 1);
+    let startOffset = firstDay.getDay() - 1;
+    if (startOffset < 0) startOffset = 6;
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < startOffset; i++) {
+      html += `<div class="cal-day empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const mStr = String(month + 1).padStart(2, "0");
+      const dStr = String(day).padStart(2, "0");
+      const fullDate = `${year}-${mStr}-${dStr}`;
+      const dayEvents = events.filter(e => e.date === fullDate);
+      const isToday = fullDate === todayStr;
+      const isSelected = fullDate === selectedDateFilter;
+
+      const dotsHtml = dayEvents.map(e => `<span class="dot ${escapeAttr(e.status)}"></span>`).join("");
+
+      html += `
+        <div class="cal-day ${isToday ? "today" : ""} ${isSelected ? "selected" : ""}"
+             onclick="filterByDate('${fullDate}')">
+          <span>${day}</span>
+          <div class="dots">${dotsHtml}</div>
+        </div>
+      `;
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function formatDateDE(dateStr) {
+    const parts = (dateStr || "").split("-");
+    if (parts.length !== 3) return dateStr || "";
+    const [y, m, d] = parts;
+    const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+    const weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    return `${weekdays[dateObj.getDay()]}, ${d}.${m}.${y}`;
+  }
+
+  function downloadICS(evId) {
+    const ev = events.find(e => e.id === evId);
+    if (!ev) return;
+    const cleanDate = (ev.date || getTodayLocalStr()).replace(/-/g, "");
+    const startTimeClean = (ev.time || "10:00").replace(":", "");
+    const cleanTime = (startTimeClean.length === 4 ? startTimeClean : "1000") + "00";
+    const start = `${cleanDate}T${cleanTime}`;
+
+    let end;
+    if (ev.endTime) {
+      const endTimeClean = ev.endTime.replace(":", "");
+      end = `${cleanDate}T${endTimeClean.length === 4 ? endTimeClean : "1200"}00`;
+    } else {
+      const endHour = String(Math.min(23, parseInt((ev.time || "10:00").split(":")[0], 10) + 2)).padStart(2, "0");
+      const endMin = (ev.time || "10:00").split(":")[1] || "00";
+      end = `${cleanDate}T${endHour}${endMin}00`;
+    }
+
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//TeamPlanerU11//DE",
+      "BEGIN:VEVENT",
+      `UID:${ev.id}@teamplaneru11`,
+      `DTSTAMP:${cleanDate}T080000`,
+      `DTSTART:${start}`,
+      `DTEND:${end}`,
+      `SUMMARY:U11: ${ev.title}`,
+      `LOCATION:${ev.location || ""}`,
+      `DESCRIPTION:${ev.note || ""}`,
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `U11_${ev.title.replace(/[^a-zA-Z0-9äöüÄÖÜß]/g, "_")}.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderEvents() {
+    const container = document.getElementById("eventsContainer");
+    let list = [...events].sort((a, b) => ((a.date || "") + (a.time || "")).localeCompare((b.date || "") + (b.time || "")));
+
+    if (selectedDateFilter) {
+      list = list.filter(e => e.date === selectedDateFilter);
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Für diese Auswahl sind aktuell keine U11-Termine eingetragen.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(ev => {
+      const badgeLabel = ev.status === "fix" ? "Fixer Termin" : (ev.status === "poll" ? "Abstimmung / Offen" : "Abgesagt");
+      const myVote = activeChild && ev.votes[activeChild] ? ev.votes[activeChild] : null;
+      const isEditingThis = isTrainer && editingEventId === ev.id;
+
+      const yesList = [];
+      const maybeList = [];
+      const noList = [];
+      const openList = [];
+
+      players.forEach(p => {
+        const v = ev.votes[p];
+        if (!v) {
+          openList.push(p);
+        } else if (v.status === "yes") {
+          yesList.push(v.note ? `${p} (${v.note})` : p);
+        } else if (v.status === "maybe") {
+          maybeList.push(v.note ? `${p} (${v.note})` : p);
+        } else {
+          noList.push(v.note ? `${p} (${v.note})` : p);
+        }
+      });
+
+      return `
+        <div class="card">
+          <div class="event-top">
+            <span class="badge ${escapeAttr(ev.status)}">${badgeLabel}</span>
+            <button class="btn btn-sm" onclick="downloadICS('${escapeAttr(ev.id)}')" title="In eigenen Handy-Kalender speichern">
+              📲 .ics Kalender
+            </button>
+          </div>
+
+          <div class="event-title">${escapeHtml(ev.title)}</div>
+          <div class="event-meta">
+            <span>📅 <strong>${escapeHtml(formatDateDE(ev.date))}</strong></span>
+            ${ev.time ? `<span>⏰ ${escapeHtml(ev.time)}${ev.endTime ? ` – ${escapeHtml(ev.endTime)}` : ""} Uhr</span>` : ""}
+            ${ev.location ? `<span>📍 ${escapeHtml(ev.location)}</span>` : ""}
+          </div>
+
+          ${ev.note ? `<div class="event-note">${escapeHtml(ev.note)}</div>` : ""}
+
+          ${ev.status !== "cancel" ? `
+            <div class="vote-box">
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px;">
+                ${activeChild ? `Rückmeldung für <span style="color:var(--primary);">${escapeHtml(activeChild)}</span>:` : "Oben zuerst ein U11-Kind auswählen, um abzustimmen:"}
+              </div>
+              <div class="vote-actions">
+                <button class="vote-btn yes ${myVote?.status === "yes" ? "active" : ""}" onclick="castVote('${escapeAttr(ev.id)}', 'yes')">✅ Dabei</button>
+                <button class="vote-btn maybe ${myVote?.status === "maybe" ? "active" : ""}" onclick="castVote('${escapeAttr(ev.id)}', 'maybe')">🤔 Evtl.</button>
+                <button class="vote-btn no ${myVote?.status === "no" ? "active" : ""}" onclick="castVote('${escapeAttr(ev.id)}', 'no')">❌ Absage</button>
+              </div>
+              ${activeChild ? `
+                <input
+                  type="text"
+                  id="note_${escapeAttr(ev.id)}"
+                  class="car-input"
+                  placeholder="Optional: Notiz / Mitfahrgelegenheit (z. B. Kann 2 Kinder mitnehmen)"
+                  value="${escapeAttr(myVote?.note || "")}"
+                  onchange="saveCarNote('${escapeAttr(ev.id)}', this.value)"
+                />
+              ` : ""}
+            </div>
+          ` : ""}
+
+          <div class="roster-status">
+            <div class="status-row">
+              <span class="status-label" style="color:#166534;">✅ Dabei (${yesList.length}):</span>
+              ${yesList.length ? yesList.map(n => `<span class="chip yes">${escapeHtml(n)}</span>`).join("") : `<span style="color:var(--muted);">–</span>`}
+            </div>
+            ${maybeList.length ? `
+              <div class="status-row">
+                <span class="status-label" style="color:var(--navy);">🤔 Evtl. (${maybeList.length}):</span>
+                ${maybeList.map(n => `<span class="chip maybe">${escapeHtml(n)}</span>`).join("")}
+              </div>
+            ` : ""}
+            ${noList.length ? `
+              <div class="status-row">
+                <span class="status-label" style="color:#991b1b;">❌ Absage (${noList.length}):</span>
+                ${noList.map(n => `<span class="chip no">${escapeHtml(n)}</span>`).join("")}
+              </div>
+            ` : ""}
+            <div class="status-row">
+              <span class="status-label" style="color:#475569;">⏳ Offen (${openList.length}):</span>
+              ${openList.length ? openList.map(n => `<span class="chip open">${escapeHtml(n)}</span>`).join("") : `<span style="color:var(--fix); font-weight:600;">Alle haben geantwortet!</span>`}
+            </div>
+          </div>
+
+          ${isTrainer ? `
+            <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--primary); display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="startEditEvent('${escapeAttr(ev.id)}')">✏️ Bearbeiten</button>
+              <button class="btn btn-sm" onclick="setEventStatus('${escapeAttr(ev.id)}', 'fix')">✅ Auf Fix setzen</button>
+              <button class="btn btn-sm" onclick="setEventStatus('${escapeAttr(ev.id)}', 'poll')">🟠 Auf Offen setzen</button>
+              <button class="btn btn-sm" onclick="setEventStatus('${escapeAttr(ev.id)}', 'cancel')">🚫 Absagen</button>
+              <button class="btn btn-sm" style="color:var(--cancel);" onclick="deleteEvent('${escapeAttr(ev.id)}')">🗑️ Löschen</button>
+            </div>
+          ` : ""}
+
+          ${isEditingThis ? `
+            <div class="edit-box">
+              <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">✏️ U11-Termin bearbeiten</div>
+              <div class="form-grid">
+                <div class="full">
+                  <label class="field-label" for="edit_title_${escapeAttr(ev.id)}">Titel</label>
+                  <input type="text" id="edit_title_${escapeAttr(ev.id)}" value="${escapeAttr(ev.title)}" />
+                </div>
+                <div class="full">
+                  <label class="field-label" for="edit_date_${escapeAttr(ev.id)}">Datum</label>
+                  <input type="date" id="edit_date_${escapeAttr(ev.id)}" value="${escapeAttr(ev.date)}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit_time_${escapeAttr(ev.id)}">Von (Beginn)</label>
+                  <input type="time" id="edit_time_${escapeAttr(ev.id)}" value="${escapeAttr(ev.time || "")}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit_endtime_${escapeAttr(ev.id)}">Bis (Ende, optional)</label>
+                  <input type="time" id="edit_endtime_${escapeAttr(ev.id)}" value="${escapeAttr(ev.endTime || "")}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit_location_${escapeAttr(ev.id)}">Ort / Sportplatz</label>
+                  <input type="text" id="edit_location_${escapeAttr(ev.id)}" value="${escapeAttr(ev.location || "")}" />
+                </div>
+                <div>
+                  <label class="field-label" for="edit_status_${escapeAttr(ev.id)}">Status</label>
+                  <select id="edit_status_${escapeAttr(ev.id)}">
+                    <option value="fix" ${ev.status === "fix" ? "selected" : ""}>Status: Fixer Termin (Grün)</option>
+                    <option value="poll" ${ev.status === "poll" ? "selected" : ""}>Status: Abstimmung / Offen (Orange)</option>
+                    <option value="cancel" ${ev.status === "cancel" ? "selected" : ""}>Status: Abgesagt (Rot)</option>
+                  </select>
+                </div>
+                <div class="full">
+                  <label class="field-label" for="edit_note_${escapeAttr(ev.id)}">Info / Treffpunkt</label>
+                  <input type="text" id="edit_note_${escapeAttr(ev.id)}" value="${escapeAttr(ev.note || "")}" />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="saveEditedEvent('${escapeAttr(ev.id)}')">💾 Änderungen speichern</button>
+                <button class="btn btn-sm" onclick="cancelEditEvent()">Abbrechen</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    renderChildSelector();
+    if (isTrainer) renderKaderTags();
+    renderCalendar();
+    renderEvents();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/'/g, "&#39;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  renderAll();
+  syncFromCloud(true);
+  setInterval(() => {
+    if (!document.hidden && !editingEventId) syncFromCloud(false);
+  }, POLL_INTERVAL_MS);
+</script>
+</body>
+</html>
